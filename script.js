@@ -1,15 +1,28 @@
-// 1. DATA LISTS
-const firstNames = ["Blood", "Dark", "Imperial", "Void", "Solar", "Space", "Ultra", "Night", "Iron", "Storm"];
-const lastNames = ["Fists", "Angels", "Wolves", "Scars", "Hands", "Templars", "Guard", "Dragons", "Ravens", "Lords"];
+// 1. EXPANDED DATA LISTS
+const firstNames = [
+    "Astral", "Void", "Crimson", "Obsidian", "Solar", "Nova", 
+    "Rift", "Storm", "Shadow", "Omega", "Iron", "Steel", 
+    "Jade", "Toxic", "Venom", "Celestial", "Ghost", "Thunder",
+    "Doom", "Star", "Night", "Burning", "Frozen", "Warp"
+];
+
+const lastNames = [
+    "Wardens", "Knights", "Scythes", "Castellans", "Lords", 
+    "Paladins", "Crusaders", "Raiders", "Hawks", "Griffons", 
+    "Skulls", "Ghosts", "Sentinels", "Reapers", "Stalkers",
+    "Brethren", "Sons", "Hammers", "Shields", "Vipers"
+];
 
 const geneseeds = [
-    "Ultramarines (Stable)", 
-    "Blood Angels (The Flaw)", 
-    "Imperial Fists (Stubborn)", 
-    "White Scars (Fast)", 
+    "Unknown / Chimeric",
+    "Ultramarines (Stable)",
+    "Blood Angels (The Flaw)",
+    "Imperial Fists (Stubborn)",
+    "White Scars (Fast)",
     "Salamanders (Resilient)",
     "Raven Guard (Stealthy)",
-    "Iron Hands (Calculated)"
+    "Iron Hands (Calculated)",
+    "Space Wolves (Mutated)"
 ];
 
 const tactics = [
@@ -17,16 +30,22 @@ const tactics = [
     "Siege Warfare",
     "Hit and Run",
     "Armored Spearhead",
-    "Close Quarters Purge"
+    "Close Quarters Purge",
+    "Terror Tactics",
+    "Xenos Hunters",
+    "Daemon Banishing"
 ];
 
-// --- COLOR PALETTES (Hex Codes) ---
-const colors = {
-    reds:   ["#8a0303", "#ff0000", "#600000"],
-    blues:  ["#003366", "#0055ff", "#001133"],
-    darks:  ["#1a1a1a", "#000000", "#2b2b2b"],
-    golds:  ["#ffd700", "#c5b358", "#996515"],
-    whites: ["#ffffff", "#f0f0f0", "#dcdcdc"]
+// --- COLOR PALETTES ---
+const palette = {
+    reds:    ["#8a0303", "#ff0000", "#600000", "#b30000"],
+    blues:   ["#003366", "#0055ff", "#001133", "#4169e1"],
+    greens:  ["#006400", "#32cd32", "#2e8b57", "#00ff00"],
+    purples: ["#4b0082", "#800080", "#9932cc", "#2e0854"],
+    darks:   ["#1a1a1a", "#000000", "#2b2b2b", "#363636"],
+    golds:   ["#ffd700", "#c5b358", "#DAA520", "#b8860b"],
+    whites:  ["#ffffff", "#f0f0f0", "#dcdcdc", "#a9a9a9"],
+    icy:     ["#00ffff", "#e0ffff", "#add8e6"]
 };
 
 // 2. LOGIC FUNCTIONS
@@ -42,57 +61,56 @@ document.getElementById('generate-btn').addEventListener('click', function() {
     const name2 = getRandomItem(lastNames);
     const fullName = `${name1} ${name2}`;
     
-    const gene = getRandomItem(geneseeds);
-    const tac = getRandomItem(tactics);
+    // B. LOGIC: Decide Colors based on the Name
+    let primary = "#333333"; 
+    let secondary = "#ffffff"; 
 
-    // B. "SMART" COLOR LOGIC
-    let primaryColor = "#333333"; // default grey
-    let secondaryColor = "#ffffff"; // default white
-
-    // LOGIC: If the name is "Blood"...
-    if (name1 === "Blood" || name2 === "Blood") {
-        // Option 1: Pick from Red, Black, or Blue
-        const options = [...colors.reds, ...colors.darks, ...colors.blues]; 
-        primaryColor = getRandomItem(options);
-
-        // Logic check: If we didn't pick red for the main armor, force red shoulders
-        // This gives you the "Blue with Red accents" look you mentioned.
-        if (!colors.reds.includes(primaryColor)) {
-            secondaryColor = getRandomItem(colors.reds);
-        } else {
-            // If armor is red, make shoulders Black or Gold
-            secondaryColor = getRandomItem([...colors.darks, ...colors.golds]);
-        }
-    } 
+    // Rule 1: The "Nature/Poison" Rule
+    if (["Jade", "Toxic", "Venom", "Forest"].includes(name1) || ["Vipers", "Snakes"].includes(name2)) {
+        primary = getRandomItem(palette.greens);
+        secondary = getRandomItem([...palette.darks, ...palette.purples]);
+    }
     
-    // LOGIC: If the name is "Dark", "Night", or "Void"...
-    else if (["Dark", "Night", "Void", "Ravens"].includes(name1)) {
-        primaryColor = getRandomItem([...colors.darks, "#191970"]); // Black or Midnight Blue
-        secondaryColor = getRandomItem([...colors.whites, ...colors.blues]); // High contrast
+    // Rule 2: The "Cold/Space" Rule
+    else if (["Astral", "Void", "Star", "Celestial", "Warp"].includes(name1)) {
+        primary = getRandomItem([...palette.blues, ...palette.purples, ...palette.darks]);
+        secondary = getRandomItem([...palette.whites, ...palette.icy]);
     }
 
-    // LOGIC: If the name is "Imperial", "Iron", or "Fists"...
-    else if (["Imperial", "Iron", "Fists"].includes(name1)) {
-        primaryColor = getRandomItem([...colors.golds, "#ffd700"]); // Yellows/Golds
-        secondaryColor = getRandomItem(colors.darks);
+    // Rule 3: The "Aggressive" Rule
+    else if (["Crimson", "Blood", "Red", "Burning", "Doom"].includes(name1)) {
+        primary = getRandomItem(palette.reds);
+        secondary = getRandomItem([...palette.darks, ...palette.golds]);
     }
 
-    // FALLBACK: If no special rules apply, go totally random
+    // Rule 4: The "Metallic" Rule
+    else if (["Iron", "Steel", "Silver", "Golden"].includes(name1)) {
+        primary = getRandomItem([...palette.darks, "#708090"]); // Greys/Gunmetal
+        secondary = getRandomItem([...palette.golds, "#C0C0C0"]); // Gold/Silver accents
+    }
+
+    // Rule 5: The "Ice" Rule
+    else if (["Frozen", "Ice", "Winter"].includes(name1)) {
+        primary = getRandomItem(palette.whites);
+        secondary = getRandomItem(palette.icy);
+    }
+
+    // Default: Total Random Chaos
     else {
-        const allColors = [...colors.reds, ...colors.blues, ...colors.darks, ...colors.golds, ...colors.whites];
-        primaryColor = getRandomItem(allColors);
-        secondaryColor = getRandomItem(allColors);
+        const allColors = Object.values(palette).flat();
+        primary = getRandomItem(allColors);
+        secondary = getRandomItem(allColors);
     }
 
-    // C. Apply Data to HTML
+    // C. Apply Data
     document.getElementById('chapter-name').textContent = fullName;
-    document.getElementById('geneseed').textContent = gene;
-    document.getElementById('tactic').textContent = tac;
+    document.getElementById('geneseed').textContent = getRandomItem(geneseeds);
+    document.getElementById('tactic').textContent = getRandomItem(tactics);
 
-    // D. Apply Colors to CSS
-    document.getElementById('armor-chest').style.backgroundColor = primaryColor;
-    document.getElementById('armor-helmet').style.backgroundColor = primaryColor;
+    // D. Apply Colors
+    document.getElementById('armor-chest').style.backgroundColor = primary;
+    document.getElementById('armor-helmet').style.backgroundColor = primary;
     
-    document.getElementById('armor-left').style.backgroundColor = secondaryColor;
-    document.getElementById('armor-right').style.backgroundColor = secondaryColor;
+    document.getElementById('armor-left').style.backgroundColor = secondary;
+    document.getElementById('armor-right').style.backgroundColor = secondary;
 });
